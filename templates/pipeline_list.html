@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pipelines for Project {{ project_id }}</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f6f9;
+      margin: 0;
+      padding: 0;
+      color: #2c3e50;
+    }
+
+    header {
+      background: linear-gradient(90deg, #3498db, #2c80b4);
+      color: white;
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      padding: 0.6rem 1rem;
+      background: #27ae60;
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.2s ease;
+    }
+
+    .nav-links a:last-child {
+      background: #7f8c8d;
+    }
+
+    .nav-links a:hover {
+      opacity: 0.9;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .error {
+      background: #ffe6e6;
+      color: #e74c3c;
+      padding: 0.8rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      background: white;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+    }
+
+    th,
+    td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    th {
+      background: #3498db;
+      color: white;
+      font-weight: 600;
+    }
+
+    tr:hover {
+      background-color: #f8fbff;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: white;
+      border: none;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.2s ease;
+    }
+
+    .btn-view {
+      background-color: #3498db;
+    }
+
+    .btn-delete {
+      background-color: #e74c3c;
+    }
+
+    .btn-cancel {
+      background-color: #7f8c8d;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+    }
+
+    @media (max-width: 600px) {
+      th,
+      td {
+        font-size: 0.85rem;
+      }
+
+      .actions {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1><i class="fa-solid fa-diagram-project"></i> Pipelines for Project {{ project_id }}</h1>
+    <div class="nav-links">
+      <a href="/projects/{{ project_id }}/pipelines/create"><i class="fa-solid fa-plus"></i> Create Pipeline</a>
+      <a href="/projects"><i class="fa-solid fa-arrow-left"></i> Back to Projects</a>
+    </div>
+  </header>
+
+  <main>
+    {% if error %}
+    <p class="error">Error: {{ error }}</p>
+    {% endif %}
+
+    {% if pipelines %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Total Executions</th>
+            <th>Failures</th>
+            <th>Last Success</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for pipeline in pipelines %}
+          <tr id="pipeline-row-{{ pipeline.identifier }}">
+            <td>{{ pipeline.name }}</td>
+            <td>{{ pipeline.total_executions }}</td>
+            <td>{{ pipeline.failure_count }}</td>
+            <td>{{ pipeline.last_success_time }}</td>
+            <td class="actions">
+              <button class="btn btn-view"
+                onclick="window.location='/projects/{{ project_id }}/pipelines/{{ pipeline.identifier }}'"><i
+                  class="fa-solid fa-eye"></i> View</button>
+              <button class="btn btn-delete"
+                onclick="deletePipeline('{{ project_id }}', '{{ pipeline.identifier }}')"><i
+                  class="fa-solid fa-trash"></i> Delete</button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p>No pipelines found for this project.</p>
+    {% endif %}
+  </main>
+
+  <script>
+    function deletePipeline(projectId, pipelineId) {
+      if (!confirm("Are you sure you want to delete this pipeline?")) return;
+      fetch(`/projects/${projectId}/pipelines/${pipelineId}/delete`, { method: "DELETE" })
+        .then(res => {
+          if (res.ok) {
+            const row = document.getElementById(`pipeline-row-${pipelineId}`);
+            if (row) row.remove();
+            alert("✅ Pipeline deleted.");
+          } else {
+            alert("❌ Failed to delete pipeline.");
+          }
+        })
+        .catch(err => alert("❌ Error deleting: " + err.message));
+    }
+  </script>
+</body>
+
+</html>

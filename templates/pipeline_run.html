@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Executions for {{ pipeline_id }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #2c3e50;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: linear-gradient(90deg, #3498db, #2c80b4);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        a.back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0.5rem 1rem;
+            background-color: #7f8c8d;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            transition: background 0.2s ease;
+        }
+
+        a.back-button:hover {
+            background-color: #6c7a7a;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            margin-bottom: 0.75rem;
+            font-size: 1.2rem;
+            color: #34495e;
+        }
+
+        p {
+            margin: 0.25rem 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) td {
+            background-color: #f8fbff;
+        }
+
+        .rerun-btn {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s ease;
+        }
+
+        .rerun-btn:hover {
+            background-color: #219150;
+        }
+
+        .empty-row {
+            text-align: center;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1><i class="fa-solid fa-play"></i> Pipeline: {{ pipeline_id }}</h1>
+</header>
+
+<main>
+    <a href="javascript:history.back()" class="back-button"><i class="fa-solid fa-arrow-left"></i> Back</a>
+
+    {% if detailed_execution %}
+    <div class="card">
+        <h2>Execution Details</h2>
+        <p><strong>Name:</strong> {{ execution_name or '—' }}</p>
+        <p><strong>Execution ID:</strong> {{ plan_execution_id or '—' }}</p>
+        <p><strong>Status:</strong> {{ execution_status or '—' }}</p>
+        <p><strong>Triggered By:</strong> {{ triggered_by or '—' }}</p>
+
+        <form action="/projects/{{ project_id }}/pipelines/{{ pipeline_id }}/run" method="post" style="margin-top: 1rem;">
+            <input type="hidden" name="runtime_input_yaml" value="{{ runtime_input_yaml }}">
+            <button type="submit" class="rerun-btn"><i class="fa-solid fa-rotate-right"></i> Re-run</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Stages Overview</h2>
+        <p><strong>Total Stages:</strong> {{ stages_total or 0 }}</p>
+        <p><strong>Successful:</strong> {{ stages_successful or 0 }}</p>
+        <p><strong>Failed:</strong> {{ stages_failed or 0 }}</p>
+        <p><strong>Running:</strong> {{ stages_running or 0 }}</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Stage Name</th>
+                    <th>Status</th>
+                    <th>Failure Message</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stage in stages %}
+                <tr>
+                    <td>{{ stage.name }}</td>
+                    <td>{{ stage.status }}</td>
+                    <td>{{ stage.failure_message or '—' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" class="empty-row">No stages available</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Pipeline Steps</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Identifier</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for step in pipeline_steps %}
+                <tr>
+                    <td>{{ step.name }}</td>
+                    <td>{{ step.type }}</td>
+                    <td>{{ step.identifier }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" class="empty-row">No pipeline steps available</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</main>
+
+</body>
+</html>

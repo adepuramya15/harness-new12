@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="refresh" content="30" />
+  <title>Execution for {{ pipeline_id }}</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+        Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+      background-color: #f4f6f8;
+      color: #333;
+      margin: 0;
+      padding: 1rem;
+    }
+
+    h1 {
+      margin-bottom: 1rem;
+    }
+
+    a.back-button {
+      display: inline-block;
+      margin-bottom: 1rem;
+      padding: 0.5rem 1rem;
+      background-color: #6c757d;
+      color: white;
+      text-decoration: none;
+      border-radius: 4px;
+    }
+
+    .section {
+      margin-bottom: 1.5rem;
+      padding: 1rem 1.5rem;
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .summary-success {
+      background: #e8f5e9;
+      border-left: 6px solid #43a047;
+      color: #1b5e20;
+    }
+
+    .summary-failed {
+      background: #ffebee;
+      border-left: 6px solid #e53935;
+      color: #b71c1c;
+    }
+
+    .summary-neutral {
+      background: #e3f2fd;
+      border-left: 6px solid #1976d2;
+      color: #0d47a1;
+    }
+
+    .summary-failure-message {
+      font-style: italic;
+      color: #b71c1c;
+      margin-top: 0.5rem;
+    }
+
+    .stages-summary {
+      background: #fff3e0;
+      border-left: 6px solid #ff9800;
+      color: #bf360c;
+    }
+
+    .stages-summary h3 {
+      margin-top: 0;
+    }
+
+    table.stages-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      margin-top: 1rem;
+      font-size: 0.95rem;
+    }
+
+    table.stages-table th,
+    table.stages-table td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+    }
+
+    table.stages-table th {
+      background-color: #e9ecef;
+      font-weight: 600;
+      border-bottom: 2px solid #ddd;
+    }
+
+    table.stages-table tr:nth-child(even) td {
+      background-color: #fafbfc;
+    }
+
+    .status-success {
+      color: #2e7d32;
+      font-weight: 600;
+    }
+
+    .status-failed {
+      color: #c62828;
+      font-weight: 600;
+    }
+
+    .status-running {
+      color: #ed6c02;
+      font-weight: 600;
+    }
+
+    .failure-message {
+      color: #c62828;
+      font-style: italic;
+      max-width: 400px;
+      word-wrap: break-word;
+    }
+
+    @media (max-width: 768px) {
+      table.stages-table th,
+      table.stages-table td {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <a href="javascript:history.back()" class="back-button">← Back</a>
+
+  <h1>Pipeline: {{ pipeline_id }}</h1>
+
+  {% if detailed_execution %}
+  <div class="section 
+      {% if execution_status == 'Succeeded' %}summary-success
+      {% elif execution_status == 'Failed' %}summary-failed
+      {% else %}summary-neutral{% endif %}">
+    <h2>Execution Summary</h2>
+    <p><strong>Name:</strong> {{ execution_name or '—' }}</p>
+    <p><strong>Execution ID:</strong> {{ plan_execution_id or '—' }}</p>
+    <p><strong>Status:</strong> {{ execution_status or '—' }}</p>
+    <p><strong>Triggered By:</strong> {{ triggered_by or '—' }}</p>
+
+    {% if failure_message %}
+    <p class="summary-failure-message">Failure: {{ failure_message }}</p>
+    {% endif %}
+  </div>
+
+  <div class="section stages-summary">
+    <h3>Stages Overview</h3>
+    <p><strong>Total Stages:</strong> {{ total_stages or 0 }}</p>
+    <p><strong>Successful:</strong> {{ successful_stages|length or 0 }}</p>
+    <p><strong>Failed:</strong> {{ failed_stages|length or 0 }}</p>
+    <p><strong>Running:</strong> {{ running_stages|length or 0 }}</p>
+
+    <table class="stages-table">
+      <thead>
+        <tr>
+          <th>Stage Name</th>
+          <th>Status</th>
+          <th>Failure Message</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for stage in stages %}
+        <tr>
+          <td>{{ stage.name }}</td>
+          <td>
+            {% if stage.status == "Succeeded" %}
+            <span class="status-success">{{ stage.status }}</span>
+            {% elif stage.status == "Failed" %}
+            <span class="status-failed">{{ stage.status }}</span>
+            {% elif stage.status == "Running" %}
+            <span class="status-running">{{ stage.status }}</span>
+            {% else %}
+            {{ stage.status }}
+            {% endif %}
+          </td>
+          <td class="failure-message">{{ stage.failure_message or '' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <h3>Pipeline Steps</h3>
+    {% if pipeline_steps %}
+      <ul>
+      {% for step in pipeline_steps %}
+        <li>
+          <strong>Name:</strong> {{ step.name }}<br>
+          <strong>Type:</strong> {{ step.type }}<br>
+          <strong>Identifier:</strong> {{ step.identifier }}
+        </li>
+      {% endfor %}
+      </ul>
+    {% else %}
+      <p>No steps data available.</p>
+    {% endif %}
+  </div>
+
+  {% else %}
+  <p>No execution data available.</p>
+  {% endif %}
+</body>
+
+</html>

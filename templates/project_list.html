@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harness Projects</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 0;
+            color: #2c3e50;
+        }
+
+        header {
+            background: linear-gradient(90deg, #3498db, #2c80b4);
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .create-button {
+            background: #27ae60;
+            color: white;
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background 0.3s ease;
+        }
+
+        .create-button:hover {
+            background: #1e8449;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .error {
+            background: #ffe6e6;
+            color: #e74c3c;
+            padding: 0.8rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .no-projects {
+            text-align: center;
+            font-size: 1rem;
+            color: #888;
+        }
+
+        .project-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .project-item {
+            background: white;
+            margin-bottom: 1.2rem;
+            padding: 1.2rem 1.5rem;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .project-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        .project-info {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #34495e;
+            flex: 1 1 60%;
+            word-break: break-word;
+        }
+
+        .project-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .action-btn {
+            padding: 0.5rem 0.8rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: background 0.2s ease;
+        }
+
+        .pipeline-link {
+            background: #3498db;
+            color: white;
+        }
+
+        .pipeline-link:hover {
+            background: #2c80b4;
+        }
+
+        .show-update-button {
+            background: #f39c12;
+            color: white;
+        }
+
+        .show-update-button:hover {
+            background: #d68910;
+        }
+
+        .delete-button {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .delete-button:hover {
+            background: #c0392b;
+        }
+
+        .update-form {
+            flex: 1 1 100%;
+            margin-top: 12px;
+            display: none;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .update-form input[type="text"] {
+            padding: 6px 10px;
+            font-size: 0.9rem;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            min-width: 120px;
+            max-width: 220px;
+        }
+
+        .update-button {
+            background: #27ae60;
+            color: white;
+        }
+
+        .update-button:hover {
+            background: #1e8449;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .project-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .project-actions {
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1><i class="fa-solid fa-diagram-project"></i> Harness Projects</h1>
+        <a class="create-button" href="/create"><i class="fa-solid fa-plus"></i> Create Project</a>
+    </header>
+
+    <main>
+        {% if error %}
+        <p class="error">Error: {{ error }}</p>
+        {% endif %}
+
+        {% if projects %}
+        <ul class="project-list">
+            {% for project in projects %}
+            <li class="project-item">
+                <span class="project-info"><i class="fa-solid fa-folder"></i> {{ project.name }} ({{ project.identifier
+                    }})</span>
+                <div class="project-actions">
+                    <a class="action-btn pipeline-link" href="/projects/{{ project.identifier }}/pipelines">
+                        <i class="fa-solid fa-eye"></i> View Pipeline
+                    </a>
+                    <button type="button" class="action-btn show-update-button"
+                        onclick="toggleUpdateForm('{{ project.identifier }}')">
+                        <i class="fa-solid fa-pen"></i> Edit
+                    </button>
+                    <form method="post" action="/projects/delete" style="display:inline;"
+                        onsubmit="return confirm('Are you sure you want to delete the project: {{ project.name }}?');">
+                        <input type="hidden" name="identifier" value="{{ project.identifier }}">
+                        <button type="submit" class="action-btn delete-button">
+                            <i class="fa-solid fa-trash"></i> Delete
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Inline Update Form -->
+                <form method="post" action="/projects/update" class="update-form"
+                    id="update-form-{{ project.identifier }}">
+                    <input type="hidden" name="identifier" value="{{ project.identifier }}">
+                    <input type="text" name="name" value="{{ project.name }}" placeholder="Name" required>
+                    <input type="text" name="color" value="{{ project.color or '#0063F7' }}"
+                        placeholder="Color hex (#123ABC)">
+                    <input type="text" name="description" value="{{ project.description or '' }}"
+                        placeholder="Description">
+                    <button type="submit" class="action-btn update-button">
+                        <i class="fa-solid fa-check"></i> Save
+                    </button>
+                    <button type="button" class="action-btn delete-button"
+                        onclick="toggleUpdateForm('{{ project.identifier }}')">
+                        <i class="fa-solid fa-xmark"></i> Cancel
+                    </button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="no-projects"><i class="fa-solid fa-circle-exclamation"></i> No projects found.</p>
+        {% endif %}
+    </main>
+
+    <script>
+        function toggleUpdateForm(id) {
+            const form = document.getElementById('update-form-' + id);
+            form.style.display = (form.style.display === 'flex') ? 'none' : 'flex';
+            if (form.style.display === 'flex') {
+                form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+    </script>
+
+</body>
+
+</html>

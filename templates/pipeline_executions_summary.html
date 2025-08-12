@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Pipeline Executions Summary</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: #f9fafb;
+            color: #333;
+        }
+        header {
+            background-color: #2563eb;
+            color: white;
+            padding: 16px 24px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .error {
+            color: #dc2626;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .success {
+            color: #16a34a;
+            font-weight: bold;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+        }
+        th {
+            background-color: #f3f4f6;
+            font-weight: 600;
+        }
+        tr:nth-child(even) {
+            background-color: #f9fafb;
+        }
+        tr:hover {
+            background-color: #eef2ff;
+            transition: 0.2s ease-in-out;
+        }
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-weight: 500;
+            display: inline-block;
+        }
+        .status-success {
+            background-color: #dcfce7;
+            color: #15803d;
+        }
+        .status-failed {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+        .status-running {
+            background-color: #fef9c3;
+            color: #854d0e;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Executions Summary for Pipeline: {{ pipeline_id }}</h1>
+    </header>
+
+    <div class="container">
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        {% if executions %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Execution ID</th>
+                        <th>Status</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Triggered By</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for execution in executions %}
+                    <tr>
+                        <td>{{ execution.planExecutionId or execution.uuid or execution.id or "N/A" }}</td>
+                        <td>
+                            {% set status = (execution.status or "N/A") | lower %}
+                            <span class="status-badge
+                                {% if status == 'success' %}status-success{% elif status == 'failed' %}status-failed{% elif status == 'running' %}status-running{% endif %}">
+                                {{ execution.status or "N/A" }}
+                            </span>
+                        </td>
+                        <td>{{ execution.startTs | default("N/A") }}</td>
+                        <td>{{ execution.endTs | default("N/A") }}</td>
+                        <td>
+                            {% if execution.triggeredBy %}
+                                {{ execution.triggeredBy.name or execution.triggeredBy.identifier or "N/A" }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No executions found.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

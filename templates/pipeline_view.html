@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pipeline - {{ pipeline_id }}</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef2f5;
+            margin: 0;
+            padding: 0;
+            color: #2c3e50;
+        }
+
+        /* Header Bar */
+        header {
+            background-color: #3498db;
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.4rem;
+            font-weight: 600;
+            box-shadow: 0px 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        header i {
+            font-size: 1.6rem;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            background: #fff;
+            border-radius: 10px;
+            padding: 25px 30px;
+            box-shadow: 0px 4px 12px rgba(0,0,0,0.06);
+        }
+
+        h1, h2 {
+            color: #34495e;
+            margin-bottom: 0.5rem;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-weight: bold;
+            background: #fdecea;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            border: 1px solid #f5c2c0;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border: none;
+            color: white;
+            margin: 5px 5px 15px 0;
+        }
+
+        .back-button { background-color: #7f8c8d; }
+        .back-button:hover { background-color: #6c7a7a; }
+
+        .edit-button { background-color: #27ae60; }
+        .edit-button:hover { background-color: #219150; }
+
+        .run-button { background-color: #2980b9; }
+        .run-button:hover { background-color: #2471a3; }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            font-family: monospace;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            margin-top: 8px;
+            background-color: #fff;
+            resize: vertical;
+            transition: border-color 0.2s ease;
+        }
+
+        textarea:focus {
+            border-color: #2980b9;
+            outline: none;
+        }
+
+        pre {
+            background-color: #fdfdfd;
+            padding: 16px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            overflow-x: auto;
+            box-shadow: inset 0px 1px 4px rgba(0,0,0,0.04);
+        }
+
+        .section {
+            margin-top: 25px;
+        }
+
+        .section h2 {
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 6px;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        p.no-data {
+            color: #7f8c8d;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <i class="fas fa-project-diagram"></i> Pipeline: {{ pipeline_id }}
+</header>
+
+<div class="container">
+    <!-- Navigation Buttons -->
+    <form action="/projects/{{ project_id }}/pipelines" method="get" style="display:inline;">
+        <button class="button back-button" type="submit">
+            <i class="fas fa-arrow-left"></i> Back to Pipeline List
+        </button>
+    </form>
+    <form action="/projects/{{ project_id }}/pipelines/{{ pipeline_id }}/edit" method="get" style="display:inline;">
+        <button class="button edit-button" type="submit">
+            <i class="fas fa-edit"></i> Edit Pipeline
+        </button>
+    </form>
+    <form action="/projects/{{ project_id }}/pipelines/{{ pipeline_id }}/run" method="post" style="display:inline;">
+        <button class="button run-button" type="submit">
+            <i class="fas fa-play"></i> Run Pipeline
+        </button>
+        <div style="margin-top: 15px;">
+            <label><strong>Runtime Input YAML (optional):</strong></label>
+            <textarea name="runtime_input_yaml" placeholder="Enter runtimeInputYaml here (if needed)..."></textarea>
+        </div>
+    </form>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <!-- YAML Definition -->
+    <div class="section">
+        <h2>Pipeline YAML</h2>
+        {% if pipeline_yaml %}
+            <pre>{{ pipeline_yaml }}</pre>
+        {% else %}
+            <p class="no-data">No pipeline YAML found.</p>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>

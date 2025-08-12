@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Pipeline Execution Result</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            margin: 0;
+            background: #f4f6f8;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: #fff;
+            padding: 25px 30px;
+            border-radius: 12px;
+            box-shadow: 0px 4px 12px rgba(0,0,0,0.08);
+        }
+        h1 {
+            margin-bottom: 20px;
+            color: #0052cc;
+            font-size: 1.8rem;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #444;
+            margin-top: 25px;
+            font-size: 1.2rem;
+        }
+        p {
+            margin: 8px 0;
+            font-size: 1rem;
+        }
+        pre {
+            background: #f0f2f5;
+            padding: 15px;
+            overflow-x: auto;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+        .error {
+            color: #b30000;
+            font-weight: bold;
+            background: #ffe6e6;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 5px solid #cc0000;
+            font-size: 1rem;
+        }
+        a.button {
+            display: inline-flex;
+            align-items: center;
+            margin-top: 20px;
+            padding: 10px 16px;
+            background-color: #0052cc;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: background-color 0.2s ease-in-out;
+        }
+        a.button i {
+            margin-right: 8px;
+        }
+        a.button:hover {
+            background-color: #003d99;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1><i class="fa-solid fa-play"></i> Pipeline Execution Result</h1>
+
+    {% if error %}
+        <div class="error">
+            <i class="fa-solid fa-triangle-exclamation"></i> {{ error }}
+        </div>
+    {% else %}
+        <p><strong>Pipeline ID:</strong> {{ pipeline_id }}</p>
+        <p><strong>Project ID:</strong> {{ project_id }}</p>
+
+        <h2><i class="fa-solid fa-code"></i> Response JSON</h2>
+        <pre>{{ response | tojson(indent=2) }}</pre>
+    {% endif %}
+
+    <a class="button" href="/projects/{{ project_id }}/pipelines/{{ pipeline_id }}">
+        <i class="fa-solid fa-arrow-left"></i> Back to Pipeline Details
+    </a>
+</div>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pipelines for Project {{ project_id }}</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f6f8;
+      margin: 2rem;
+      color: #2c3e50;
+    }
+
+    h1 {
+      color: #34495e;
+    }
+
+    .error {
+      color: red;
+      margin-bottom: 1rem;
+    }
+
+    .nav-links {
+      margin-bottom: 1rem;
+    }
+
+    .nav-links a {
+      margin-right: 15px;
+      text-decoration: none;
+      padding: 8px 12px;
+      background-color: #3498db;
+      color: white;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      transition: background-color 0.3s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus {
+      background-color: #2c80b4;
+      outline: none;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #fff;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      margin-top: 1rem;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    th,
+    td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+      vertical-align: middle;
+    }
+
+    th {
+      background-color: #3498db;
+      color: white;
+    }
+
+    tr:hover {
+      background-color: #f0f4f8;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: white;
+      border: none;
+      transition: opacity 0.2s ease;
+      user-select: none;
+    }
+
+    .btn-view {
+      background-color: #3498db;
+    }
+
+    .btn-view:hover,
+    .btn-view:focus {
+      opacity: 0.9;
+      outline: none;
+    }
+
+    .btn-edit {
+      background-color: #27ae60;
+    }
+
+    .btn-edit:hover,
+    .btn-edit:focus {
+      opacity: 0.9;
+      outline: none;
+    }
+
+    .btn-delete {
+      background-color: #e74c3c;
+    }
+
+    .btn-delete:hover,
+    .btn-delete:focus {
+      opacity: 0.9;
+      outline: none;
+    }
+
+    .btn-cancel {
+      background-color: #7f8c8d;
+    }
+
+    .btn-cancel:hover,
+    .btn-cancel:focus {
+      opacity: 0.9;
+      outline: none;
+    }
+
+    .edit-form {
+      display: none;
+      margin-top: 8px;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .edit-input {
+      padding: 6px 8px;
+      margin-right: 6px;
+      width: 180px;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 600px) {
+
+      table,
+      th,
+      td {
+        font-size: 0.9rem;
+      }
+
+      .actions {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .edit-input {
+        width: 100%;
+        margin-bottom: 6px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Pipelines for Project {{ project_id }}</h1>
+
+  <nav class="nav-links" aria-label="Project navigation">
+    <a href="/projects/{{ project_id }}/pipelines/create">+ Create Pipeline</a>
+    <a href="/projects">← Back to Projects</a>
+  </nav>
+
+  {% if error %}
+  <p class="error" role="alert">Error: {{ error }}</p>
+  {% endif %}
+
+  {% if pipelines %}
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Name</th>
+        <th scope="col">Total Executions</th>
+        <th scope="col">Failures</th>
+        <th scope="col">Last Success</th>
+        <th scope="col">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for pipeline in pipelines %}
+      <tr id="pipeline-row-{{ pipeline.identifier }}">
+        <td>
+          <span id="name-display-{{ pipeline.identifier }}">{{ pipeline.name }}</span>
+
+          <form class="edit-form" id="edit-form-{{ pipeline.identifier }}"
+            onsubmit="return updatePipelineName('{{ project_id }}', '{{ pipeline.identifier }}')"
+            aria-label="Edit pipeline name for {{ pipeline.name }}">
+
+            <input type="hidden" name="pipeline_id" value="{{ pipeline.identifier }}" />
+
+            <input type="text" id="edit-input-{{ pipeline.identifier }}" name="new_name" class="edit-input"
+              value="{{ pipeline.name }}" required aria-required="true"
+              aria-describedby="edit-instruction-{{ pipeline.identifier }}" />
+
+            <button type="submit" class="btn btn-edit" aria-label="Save name">Save</button>
+            <button type="button" class="btn btn-cancel" onclick="cancelEdit('{{ pipeline.identifier }}')"
+              aria-label="Cancel editing">Cancel</button>
+          </form>
+        </td>
+        <td>{{ pipeline.total_executions }}</td>
+        <td>{{ pipeline.failure_count }}</td>
+        <td>{{ pipeline.last_success_time }}</td>
+        <td class="actions">
+          <button class="btn btn-view"
+            onclick="window.location='/projects/{{ project_id }}/pipelines/{{ pipeline.identifier }}'"
+            aria-label="View pipeline {{ pipeline.name }}">View</button>
+          <button class="btn btn-edit" onclick="showEditForm('{{ pipeline.identifier }}')"
+            aria-label="Edit pipeline {{ pipeline.name }}">Edit</button>
+          <button class="btn btn-delete" onclick="deletePipeline('{{ project_id }}', '{{ pipeline.identifier }}')"
+            aria-label="Delete pipeline {{ pipeline.name }}">Delete</button>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No pipelines found for this project.</p>
+  {% endif %}
+
+  <script>
+    function showEditForm(pipelineId) {
+      document.getElementById(`name-display-${pipelineId}`).style.display = "none";
+      const form = document.getElementById(`edit-form-${pipelineId}`);
+      form.style.display = "flex";
+      document.getElementById(`edit-input-${pipelineId}`).focus();
+    }
+
+    function cancelEdit(pipelineId) {
+      document.getElementById(`name-display-${pipelineId}`).style.display = "inline";
+      document.getElementById(`edit-form-${pipelineId}`).style.display = "none";
+    }
+
+    function updatePipelineName(projectId, pipelineId) {
+      const newName = document.getElementById(`edit-input-${pipelineId}`).value.trim();
+      if (!newName) {
+        alert("Pipeline name cannot be empty.");
+        return false;
+      }
+
+      const formData = new FormData();
+      formData.append("pipeline_id", pipelineId);
+      formData.append("new_name", newName);
+
+      fetch(`/projects/${projectId}/pipelines/update`, {
+        method: "POST",
+        body: formData
+      }).then(res => {
+        if (res.redirected) {
+          window.location.href = res.url;
+        } else if (res.ok) {
+          document.getElementById(`name-display-${pipelineId}`).textContent = newName;
+          cancelEdit(pipelineId);
+        } else {
+          res.json().then(data => {
+            alert(`❌ Failed to update pipeline name: ${data.error || data.message || 'Unknown error'}`);
+          }).catch(() => {
+            alert("❌ Failed to update pipeline name.");
+          });
+        }
+      }).catch(err => {
+        alert("❌ Error updating pipeline name: " + err.message);
+      });
+
+      return false;
+    }
+  </script>
+
+</body>
+
+</html>
